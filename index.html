@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Casio FX-570MS Clone</title>
+    <style>
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #121212;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        #display-container {
+            width: 100%;
+            height: 25vh;
+            background: #1e1e1e;
+            display: flex;
+            flex-direction: column;
+            padding: 15px;
+            box-sizing: border-box;
+            border-bottom: 2px solid #333;
+        }
+
+        #status-bar {
+            color: #888;
+            font-size: 0.9rem;
+            text-align: right;
+            min-height: 1.2rem;
+            font-weight: bold;
+        }
+
+        #display {
+            width: 100%;
+            flex: 1;
+            background: transparent;
+            color: #fff;
+            border: none;
+            text-align: right;
+            font-size: 3rem;
+            outline: none;
+        }
+
+        .keypad {
+            flex: 1;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            grid-template-rows: repeat(5, 1fr); /* নরমাল মোড */
+            gap: 4px;
+            padding: 5px;
+            box-sizing: border-box;
+            background-color: #000;
+        }
+
+        .keypad.show-sci {
+            grid-template-rows: repeat(10, 1fr); /* সায়েন্টিফিক মোড */
+        }
+
+        button {
+            background-color: #2c2c2c;
+            color: #fff;
+            border: none;
+            font-size: 1.3rem;
+            border-radius: 6px;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+            transition: 0.1s;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+        }
+
+        button:active { background-color: #555; transform: scale(0.96); }
+
+        /* সায়েন্টিফিক বাটন স্টাইল */
+        .sci-btn { 
+            display: none; 
+            background-color: #1a1a24; 
+            color: #4da6ff; 
+            font-size: 1.1rem; 
+        }
+
+        .keypad.show-sci .sci-btn { display: block; }
+
+        /* বিশেষ বাটনের রং */
+        .operator { background-color: #ff9500; font-size: 1.5rem; }
+        .clear { background-color: #dc3545; font-weight: bold; }
+        .equal { background-color: #28a745; font-size: 1.8rem; }
+        
+        .toggle-btn { background-color: #007aff; font-weight: bold; font-size: 1rem; }
+        .deg-btn { background-color: #5a5a5a; color: #fff; }
+        .zero { grid-column: span 2; }
+    </style>
+</head>
+<body>
+
+    <div id="display-container">
+        <div id="status-bar">DEG</div>
+        <input type="text" id="display" readonly placeholder="0">
+    </div>
+
+    <div class="keypad" id="keypad">
+        
+        <!-- সায়েন্টিফিক বাটন (৫টি সারি) -->
+        <button class="sci-btn deg-btn" id="degBtn" onclick="toggleDegRad()">DEG</button>
+        <button class="sci-btn" onclick="input('P')">nPr</button>
+        <button class="sci-btn" onclick="input('C')">nCr</button>
+        <button class="sci-btn" onclick="input('!')">x!</button>
+
+        <button class="sci-btn" onclick="input('sin⁻¹(')">sin⁻¹</button>
+        <button class="sci-btn" onclick="input('cos⁻¹(')">cos⁻¹</button>
+        <button class="sci-btn" onclick="input('tan⁻¹(')">tan⁻¹</button>
+        <button class="sci-btn" onclick="input('^-1')">x⁻¹</button>
+
+        <button class="sci-btn" onclick="input('sin(')">sin</button>
+        <button class="sci-btn" onclick="input('cos(')">cos</button>
+        <button class="sci-btn" onclick="input('tan(')">tan</button>
+        <button class="sci-btn" onclick="input('^')">^</button>
+
+        <button class="sci-btn" onclick="input('log(')">log</button>
+        <button class="sci-btn" onclick="input('ln(')">ln</button>
+        <button class="sci-btn" onclick="input('e')">e</button>
+        <button class="sci-btn" onclick="input('π')">π</button>
+
+        <button class="sci-btn" onclick="input('√(')">√</button>
+        <button class="sci-btn" onclick="input('∛(')">∛</button>
+        <button class="sci-btn" onclick="input('(')">(</button>
+        <button class="sci-btn" onclick="input(')')">)</button>
+
+        <!-- নরমাল বাটন (৫টি সারি) -->
+        <button class="toggle-btn" id="toggleBtn" onclick="toggleSciMode()">SCI</button>
+        <button class="clear" onclick="clearDisplay()">AC</button>
+        <button class="clear" onclick="backspace()">DEL</button>
+        <button class="operator" onclick="input('÷')">÷</button>
+
+        <button onclick="input('7')">7</button>
+        <button onclick="input('8')">8</button>
+        <button onclick="input('9')">9</button>
+        <button class="operator" onclick="input('×')">×</button>
+        
+        <button onclick="input('4')">4</button>
+        <button onclick="input('5')">5</button>
+        <button onclick="input('6')">6</button>
+        <button class="operator" onclick="input('-')">-</button>
+        
+        <button onclick="input('1')">1</button>
+        <button onclick="input('2')">2</button>
+        <button onclick="input('3')">3</button>
+        <button class="operator" onclick="input('+')">+</button>
+        
+        <button class="zero" onclick="input('0')">0</button>
+        <button onclick="input('.')">.</button>
+        <button class="equal" onclick="calculate()">=</button>
+    </div>
+
+<script>
+    const display = document.getElementById('display');
+    const keypad = document.getElementById('keypad');
+    const toggleBtn = document.getElementById('toggleBtn');
+    const degBtn = document.getElementById('degBtn');
+    const statusBar = document.getElementById('status-bar');
+    
+    let isSciVisible = false;
+    let isDeg = true; // ডিফল্টভাবে Degree মোড অন থাকবে
+
+    function toggleSciMode() {
+        isSciVisible = !isSciVisible;
+        if (isSciVisible) {
+            keypad.classList.add('show-sci');
+            toggleBtn.textContent = 'NORM';
+            toggleBtn.style.backgroundColor = '#ff9500'; 
+        } else {
+            keypad.classList.remove('show-sci');
+            toggleBtn.textContent = 'SCI';
+            toggleBtn.style.backgroundColor = '#007aff';
+        }
+    }
+
+    function toggleDegRad() {
+        isDeg = !isDeg;
+        if (isDeg) {
+            degBtn.textContent = 'DEG';
+            statusBar.textContent = 'DEG';
+        } else {
+            degBtn.textContent = 'RAD';
+            statusBar.textContent = 'RAD';
+        }
+    }
+
+    function input(val) { display.value += val; }
+    function clearDisplay() { display.value = ''; }
+    function backspace() { display.value = display.value.slice(0, -1); }
+
+    // কাস্টম ম্যাথ ফাংশন (ডিগ্রি ও রেডিয়ান সাপোর্টের জন্য)
+    function sin(x) { return isDeg ? Math.sin(x * Math.PI / 180) : Math.sin(x); }
+    function cos(x) { return isDeg ? Math.cos(x * Math.PI / 180) : Math.cos(x); }
+    function tan(x) { return isDeg ? Math.tan(x * Math.PI / 180) : Math.tan(x); }
+    function asin(x) { return isDeg ? Math.asin(x) * 180 / Math.PI : Math.asin(x); }
+    function acos(x) { return isDeg ? Math.acos(x) * 180 / Math.PI : Math.acos(x); }
+    function atan(x) { return isDeg ? Math.atan(x) * 180 / Math.PI : Math.atan(x); }
+    function log(x) { return Math.log10(x); }
+    function ln(x) { return Math.log(x); }
+    function sqrt(x) { return Math.sqrt(x); }
+    function cbrt(x) { return Math.cbrt(x); }
+    
+    function fact(n) { 
+        if(n < 0) return NaN;
+        if(n === 0 || n === 1) return 1; 
+        let res = 1; for(let i=2; i<=n; i++) res*=i; return res; 
+    }
+    
+    function nPr(n, r) { return fact(n) / fact(n - r); }
+    function nCr(n, r) { return fact(n) / (fact(r) * fact(n - r)); }
+
+    function calculate() {
+        try {
+            let exp = display.value;
+            if(!exp) return;
+
+            // অটোমেটিক ব্র্যাকেট ক্লোজ করা
+            let openBrackets = (exp.match(/\(/g) || []).length;
+            let closeBrackets = (exp.match(/\)/g) || []).length;
+            while(openBrackets > closeBrackets) { exp += ')'; closeBrackets++; }
+
+            // অপারেটর রিপ্লেস করা
+            exp = exp.replace(/×/g, '*').replace(/÷/g, '/');
+            exp = exp.replace(/π/g, 'Math.PI').replace(/e/g, 'Math.E');
+            
+            // nPr ও nCr রিপ্লেস করা
+            exp = exp.replace(/(\d+)P(\d+)/g, 'nPr($1, $2)');
+            exp = exp.replace(/(\d+)C(\d+)/g, 'nCr($1, $2)');
+
+            // ইনভার্স ট্রিগনোমেট্রি
+            exp = exp.replace(/sin⁻¹\(/g, 'asin(');
+            exp = exp.replace(/cos⁻¹\(/g, 'acos(');
+            exp = exp.replace(/tan⁻¹\(/g, 'atan(');
+
+            // পাওয়ার এবং রুট
+            exp = exp.replace(/\^/g, '**');
+            exp = exp.replace(/√\(/g, 'sqrt(');
+            exp = exp.replace(/∛\(/g, 'cbrt(');
+
+            // ফ্যাক্টোরিয়াল (!)
+            exp = exp.replace(/(\d+)!/g, 'fact($1)');
+
+            let result = eval(exp);
+            if (result !== undefined) {
+                // বড় দশমিক সংখ্যা রাউন্ডিং করা (Casio এর মতো)
+                display.value = parseFloat(result.toFixed(10));
+            }
+        } catch {
+            display.value = 'Syntax Error';
+        }
+    }
+</script>
+
+</body>
+</html>
